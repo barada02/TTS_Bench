@@ -1,3 +1,4 @@
+pub mod cli;
 mod download;
 mod engines;
 mod storage;

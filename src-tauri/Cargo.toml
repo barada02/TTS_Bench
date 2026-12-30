@@ -1,4 +1,5 @@
 [package]
+default-run = "tts-bench"
 name = "tts-bench"
 version = "0.1.0"
 description = "Try local text-to-speech models: voices, speed and quality"
@@ -13,6 +14,10 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+clap = { version = "4", features = ["derive"] }
+dirs = "7"
+hound = "3.5"
+tempfile = "3"
 tauri = { version = "2", features = [] }
 tauri-plugin-opener = "2"
 serde = { version = "1", features = ["derive"] }
@@ -44,3 +49,11 @@ lto = true
 opt-level = 3
 panic = "abort"
 strip = true
+
+[[bin]]
+name = "tts-bench-cli"
+path = "src/bin/tts-bench-cli.rs"
+
+[[bin]]
+name = "tts-bench"
+path = "src/main.rs"

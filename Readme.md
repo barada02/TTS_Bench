@@ -1,8 +1,71 @@
 # tts-bench
 
-A desktop app (Tauri + React) for trying local text-to-speech models: listen to every voice, clone your own, and see how fast each model runs on this machine. Once a model is chosen, it can be wired into another project (for example one where an AI agent generates voice).
+[Download Windows builds](https://github.com/barada02/local_TTS/releases/latest) · [Technical guide and agent integration](TECHNICAL.md)
 
-## Run
+A desktop Studio for comparing local text-to-speech models and a command-line tool for generating speech from scripts and AI agents.
+
+## Use the installed app on Windows
+
+Install the setup EXE or MSI once. Open **tts-bench** from Start for the desktop
+Studio. For automation, use **tts-bench-cli.exe** in the same installation
+folder. You can also copy both release executables into one folder. The CLI
+runs without the GUI. End users do not need the repository, Node, Rust or npm.
+
+For the portable ZIP, extract it first, open PowerShell in the extracted
+folder and run this example. The download command sets up Phonon and needs no
+Python. The desktop Studio requires WebView2.
+
+```powershell
+$tts = ".\tts-bench-cli.exe"
+& $tts download --model phonon
+$voice = (& $tts voices --model phonon | ConvertFrom-Json)[0].id
+"Hello from my computer." | & $tts generate --model phonon --voice $voice --input - --output hello.wav
+```
+
+For an installed copy, set the path to the CLI in PowerShell.
+If you are unsure, open the desktop shortcut's file location and look beside
+`tts-bench.exe`.
+
+```powershell
+$tts = "$env:LOCALAPPDATA\tts-bench\tts-bench-cli.exe"
+if (!(Test-Path $tts)) { $tts = "$env:ProgramFiles\tts-bench\tts-bench-cli.exe" }
+& $tts --help
+& $tts models | ConvertFrom-Json | ForEach-Object { $_ } | Format-Table id, downloaded
+& $tts voices --model kokoro
+& $tts download --model kokoro
+& $tts generate --model kokoro --voice af_heart --text "Hello from my computer." --output hello.wav
+Start-Process .\hello.wav
+```
+
+The GUI and CLI share downloads for the same Windows user. Download once with
+internet access, then generate locally. **Phonon** needs no Python. For
+Kokoro, Kitten and Woof install [uv](https://docs.astral.sh/uv/) or a compatible
+Python before the first download. Use the exact voice ID returned by
+`voices`. For Woof, review the license in `models` first. Both download and
+generation require `--accept-noncommercial` and the output requires credit.
+
+### Calling from an agent
+
+Give the agent the executable path and permission to run local programs.
+Use an argument array and send untrusted speech text as UTF-8 on stdin,
+then close stdin. No service or network port is needed. Each generation
+starts a new process and loads the model. Allow time for startup and inference.
+
+```powershell
+"Read this aloud." | & $tts generate --model kokoro --voice af_heart --input - --output message.wav
+& $tts generate --model kokoro --voice af_heart --input .\story.txt --output story.wav
+```
+
+- Use exactly one of `--text`, `--input FILE` (UTF-8) or `--input -`. The output
+  directory must exist. Existing files are protected unless you add `--force`.
+- Exit 0 means success. Parse stdout as one JSON value (except help and version).
+  Models and voices are arrays. Generation returns `output` (absolute WAV path),
+  `model`, `voice`, `sampleRate`, `durationSeconds` and `credit`.
+- Exit 2 means invalid arguments. Exit 1 means execution failed. Read stderr
+  for progress and the final JSON error. Only use the WAV after exit 0.
+- Run downloads one at a time. Avoid deleting models from Studio during CLI use.
+
+## Run from source
 
 ```
 npm install
@@ -22,8 +85,9 @@ This makes a release build (several minutes the first time). The results are in 
 
 | File | What it is |
 |---|---|
-| `tts-bench.exe` | The app itself; runs without installing |
-| `bundle/nsis/tts-bench_<version>_x64-setup.exe` | Installer (installs to `C:\Program Files\tts-bench\`) |
+| `tts-bench.exe` | Desktop Studio |
+| `tts-bench-cli.exe` | Console interface for scripts and agents |
+| `bundle/nsis/tts-bench_<version>_x64-setup.exe` | Installer for both executables |
 | `bundle/msi/tts-bench_<version>_x64_en-US.msi` | The same as an MSI |
 
 None of these contain the models; they are downloaded by the app (see below). `src-tauri/target/`, `node_modules/` and `dist/` are build output and not in git, so a fresh clone plus the commands above rebuilds everything.
