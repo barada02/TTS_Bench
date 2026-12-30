@@ -4,7 +4,7 @@
 
 ## Installation
 
-Download **one** Windows x64 package from [GitHub Releases](https://github.com/barada02/local_TTS/releases/tag/v0.1.0).
+Download **one** Windows x64 package from [GitHub Releases](https://github.com/barada02/TTS_Bench/releases/tag/v0.1.0).
 
 | Package | When to choose it |
 | --- | --- |
@@ -180,7 +180,7 @@ Downloads use sibling .part files and HTTP range requests. Completed transfers a
 
 ## Build and verification
 
-Maintainers need Node.js with npm, Rust with the Windows MSVC toolchain, Windows build tools and WebView2. From the repository root run:
+Maintainers need Node.js with npm, Rust with the Windows MSVC toolchain, Windows build tools and WebView2. From the repository root, run `npm ci` followed by `npm run tauri dev` to launch Studio in development mode. To verify and build a release, run the following commands.
 
 ```powershell
 npm ci
